@@ -1,0 +1,13 @@
+model,target,nominal,coverage,mean_width,median_width,adaptive,n_cal,n_test
+linear,plate_vm,0.9,0.912863,354.286,308.724,False,241,241
+linear,ifs_near,0.9,0.904564,7.5958,7.5958,False,241,241
+linear,ifs_far,0.9,0.887967,44.7209,44.7209,False,241,241
+linear,ssi,0.9,0.925311,0.230434,0.230434,False,241,241
+gp,plate_vm,0.9,0.892116,38.3576,28.9292,True,241,241
+gp,ifs_near,0.9,0.904564,2.00987,1.85566,True,241,241
+gp,ifs_far,0.9,0.879668,12.9475,12.1304,True,241,241
+gp,ssi,0.9,0.917012,0.010845,0.00912322,True,241,241
+mlp,plate_vm,0.9,0.921162,62.5117,51.9076,False,241,241
+mlp,ifs_near,0.9,0.904564,1.55254,1.55254,False,241,241
+mlp,ifs_far,0.9,0.892116,8.63081,8.63081,False,241,241
+mlp,ssi,0.9,0.900415,0.0316121,0.0316121,False,241,241

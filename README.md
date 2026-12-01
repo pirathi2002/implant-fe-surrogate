@@ -205,12 +205,107 @@ case the far cortex moves much more, and the gap often closes there.
 
 <!-- RESULTS -->
 
-The full pipeline writes these files to `results/`: `surrogate_test_metrics.csv`,
-`learning_curve.csv`, `conformal_coverage.csv`, `conformal_alpha_sweep.csv`,
-`conformal_repeated_splits.csv`, `speedup.csv`, `design_pareto_front.csv`,
-`design_fe_reverification.csv`, `summary.json`, `RESULTS.md` (tables for this section), the FE
-dataset `data/fe_dataset.csv`, and the figures `learning_curve.png`, `parity_test.png`,
-`conformal_coverage.png` and `pareto_front.png` in `results/figures/`.
+Full run on a Google Colab CPU runtime (2 cores, 28.4 min end to end). The generated tables
+(`results/RESULTS.md`) are reproduced below, followed by a short interpretation.
+
+### Main findings
+
+- **1,608 FE designs, none failed** (20.3 min of FE on 2 cores; the fracture gap closed in 60 % of
+  designs, so contact matters).
+- **Surrogate accuracy on 241 held-out designs: R² 0.985-0.998** for all four outputs (plate stress,
+  near- and far-cortex interfragmentary strain, stress-shielding index), with the best of GP/MLP per
+  output. The linear baseline reaches only R² 0.36-0.75, so the response is strongly non-linear
+  (contact, working length, material).
+- **About 200 FE runs are enough** for R² > 0.92 on every output with the GP (learning curve below).
+- **Speed-up**: one GP prediction takes 3 ms versus 1.4 s for one FE design (about 470x for a single
+  query, about 4,000x in batch; MLP about 400,000x in batch).
+- **Calibrated uncertainty**: split-conformal 90 % intervals gave 88-92 % coverage on the test set.
+  Over 500 random re-splits of calibration/test, the mean coverage was 89.9-90.2 % for every
+  model/output, as the theory predicts.
+- **Design exploration with FE re-verification**: from 20,000 candidates per patient scenario, the
+  surrogate screen kept 1,095 (healthy) and 1,213 (osteoporotic) robust-feasible designs. All 12
+  Pareto designs that were re-run in FE satisfied the constraints, and 90 % of the 48 re-verified
+  outputs fell inside their 90 % conformal intervals.
+- **What the optimiser chose**: every Pareto design is a solid Ti-6Al-4V plate at or near the 6 mm
+  upper bound. With a stress limit of half the fatigue strength, the lower-modulus options (CF-PEEK,
+  lattice titanium) could not carry the load across an open gap without exceeding their lower
+  fatigue limits. The trade-off then comes from working length and screw layout: in the healthy
+  scenario, shortening the working length lowered the shielding index from 0.78 to 0.54 at the cost of
+  a higher plate stress (158 to 200 MPa). Because the best designs sit on the edge of the design
+  space, a wider thickness range or a less conservative fatigue factor would change the answer. That
+  is a property of this simplified 2D model and these constraints, not a clinical recommendation.
+
+![Learning curve](results/figures/learning_curve.png)
+
+![Parity plots](results/figures/parity_test.png)
+
+![Conformal coverage](results/figures/conformal_coverage.png)
+
+![Pareto front](results/figures/pareto_front.png)
+
+### Generated tables
+
+FE dataset: 1608 successful designs of 1608 (train/calibration/test = 1126/241/241); fracture gap closed (contact) in 60.4 % of designs; median FE cost 1.41 s per design on one core (3 solves, ~35900 DOFs each); sweep wall time 20.3 min on 2 workers.
+
+#### Surrogate accuracy on held-out test designs
+
+| target | R2 gp | R2 linear | R2 mlp | MAE gp | MAE linear | MAE mlp |
+|---|---|---|---|---|---|---|
+| ifs_far | 0.98 | 0.718 | 0.992 | 2.79 | 12.5 | 1.69 |
+| ifs_near | 0.985 | 0.754 | 0.992 | 0.422 | 2.01 | 0.322 |
+| plate_vm | 0.992 | 0.673 | 0.99 | 9.62 | 82.1 | 13.4 |
+| ssi | 0.998 | 0.355 | 0.988 | 0.00237 | 0.0579 | 0.00728 |
+
+MAE in physical units (MPa, %, -).
+
+#### Split-conformal 90 % intervals (test set)
+
+| model | target | coverage | mean_width | coverage_p05 | coverage_p95 |
+|---|---|---|---|---|---|
+| linear | plate_vm | 0.913 | 354 | 0.859 | 0.942 |
+| linear | ifs_near | 0.905 | 7.6 | 0.859 | 0.942 |
+| linear | ifs_far | 0.888 | 44.7 | 0.855 | 0.942 |
+| linear | ssi | 0.925 | 0.23 | 0.851 | 0.942 |
+| gp | plate_vm | 0.892 | 38.4 | 0.855 | 0.942 |
+| gp | ifs_near | 0.905 | 2.01 | 0.855 | 0.942 |
+| gp | ifs_far | 0.88 | 12.9 | 0.851 | 0.942 |
+| gp | ssi | 0.917 | 0.0108 | 0.851 | 0.942 |
+| mlp | plate_vm | 0.921 | 62.5 | 0.846 | 0.942 |
+| mlp | ifs_near | 0.905 | 1.55 | 0.85 | 0.946 |
+| mlp | ifs_far | 0.892 | 8.63 | 0.846 | 0.942 |
+| mlp | ssi | 0.9 | 0.0316 | 0.846 | 0.942 |
+
+coverage_p05/p95: 5th/95th percentile of test coverage over repeated random calibration/test re-partitions.
+
+#### Speed-up (measured)
+
+| model | fe_s_per_design_median | batch_s_per_design | single_s_per_design | speedup_batch | speedup_single |
+|---|---|---|---|---|---|
+| linear | 1.41 | 1.12e-07 | 0.000317 | 1.26e+07 | 4.45e+03 |
+| gp | 1.41 | 0.000358 | 0.00301 | 3.95e+03 | 469 |
+| mlp | 1.41 | 3.52e-06 | 0.00036 | 4.01e+05 | 3.93e+03 |
+
+#### Design exploration and FE re-verification
+
+- healthy: 1295 nominal-feasible and 1095 robust-feasible of 20000 candidates; 16 Pareto designs (basis: feasible_robust).
+- osteoporotic: 1486 nominal-feasible and 1213 robust-feasible of 20000 candidates; 10 Pareto designs (basis: feasible_robust).
+
+| scenario | material | rel_density | t_plate | d_inner | n_screws | screw_spacing | plate_vm_pred | plate_vm_fe | ifs_near_pred | ifs_near_fe | ifs_far_pred | ifs_far_fe | ssi_pred | ssi_fe | fe_satisfies_constraints |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| healthy | Ti64 | 1 | 6 | 23.7 | 2 | 19.4 | 155 | 158 | 5.76 | 5.56 | 37.2 | 37 | 0.78 | 0.774 | True |
+| healthy | Ti64 | 1 | 6 | 32.5 | 4 | 19.4 | 156 | 158 | 7.31 | 7.28 | 37.6 | 40.3 | 0.749 | 0.747 | True |
+| healthy | Ti64 | 1 | 6 | 14.9 | 2 | 19.8 | 158 | 158 | 4.16 | 3.83 | 30.6 | 29.5 | 0.681 | 0.677 | True |
+| healthy | Ti64 | 1 | 5.9 | 9 | 2 | 16.9 | 168 | 163 | 3.42 | 2.69 | 26.9 | 24.3 | 0.581 | 0.581 | True |
+| healthy | Ti64 | 1 | 5.5 | 9 | 2 | 14.3 | 199 | 187 | 4.27 | 3.02 | 31.7 | 26.1 | 0.562 | 0.562 | True |
+| healthy | Ti64 | 1 | 5.3 | 8.6 | 2 | 12.1 | 217 | 200 | 4.58 | 3.09 | 34.2 | 26.6 | 0.539 | 0.538 | True |
+| osteoporotic | Ti64 | 1 | 6 | 23.7 | 2 | 19.4 | 154 | 158 | 5.45 | 4.93 | 54.2 | 52.7 | 0.879 | 0.876 | True |
+| osteoporotic | Ti64 | 1 | 6 | 25.4 | 3 | 19 | 155 | 158 | 5.55 | 5.1 | 48.3 | 46 | 0.794 | 0.8 | True |
+| osteoporotic | Ti64 | 1 | 6 | 26.4 | 4 | 17.7 | 156 | 158 | 5.41 | 5.22 | 44 | 43.3 | 0.731 | 0.73 | True |
+| osteoporotic | Ti64 | 1 | 6 | 32.5 | 4 | 19.4 | 156 | 158 | 6.77 | 6.29 | 50.8 | 49.7 | 0.714 | 0.711 | True |
+| osteoporotic | Ti64 | 1 | 6 | 34.9 | 4 | 15.3 | 158 | 158 | 6.6 | 6.63 | 47.3 | 49.5 | 0.701 | 0.701 | True |
+| osteoporotic | Ti64 | 1 | 5.7 | 35 | 4 | 12.4 | 176 | 175 | 7.13 | 7.38 | 50.5 | 53.3 | 0.698 | 0.697 | True |
+
+Fraction of FE re-verified outputs inside their 90 % conformal intervals: 90 % (12 designs x 4 outputs).
 
 ## Limitations
 

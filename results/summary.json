@@ -1,0 +1,33 @@
+{
+  "dataset": {
+    "n_designs": 1608,
+    "n_ok": 1608,
+    "n_failed": 0,
+    "workers": 2,
+    "sweep_wall_s": 1220.233341058,
+    "fe_s_per_design_single_core_mean": 1.51611005523321,
+    "fe_s_per_design_single_core_median": 1.412922435999974,
+    "gap_contact_fraction": 0.6038557213930348,
+    "mean_n_dofs": 35899.99004975124
+  },
+  "best_model_per_target": {
+    "plate_vm": "gp",
+    "ifs_near": "mlp",
+    "ifs_far": "mlp",
+    "ssi": "gp"
+  },
+  "timings": {
+    "verification_s": 81.175574186,
+    "fe_sweep_s": 1223.818525186,
+    "surrogates_s": 330.24713070600023,
+    "conformal_s": 0.3534101250002095,
+    "exploration_s": 46.86764161700012,
+    "total_s": 1701.504191655
+  },
+  "splits": {
+    "train": 1126,
+    "calibration": 241,
+    "test": 241
+  },
+  "quick": false
+}

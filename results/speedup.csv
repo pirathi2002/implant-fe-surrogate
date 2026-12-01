@@ -1,0 +1,4 @@
+model,fe_s_per_design_median,batch_s_per_design,single_s_per_design,speedup_batch,speedup_single
+linear,1.41292,1.12278e-07,0.000317199,1.25841e+07,4454.37
+gp,1.41292,0.000357927,0.00301071,3947.51,469.299
+mlp,1.41292,3.52291e-06,0.000359713,401067,3927.92
