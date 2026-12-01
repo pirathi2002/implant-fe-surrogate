@@ -227,9 +227,9 @@ Full run on a Google Colab CPU runtime (2 cores, 28.4 min end to end). The gener
   Pareto designs that were re-run in FE satisfied the constraints, and 90 % of the 48 re-verified
   outputs fell inside their 90 % conformal intervals.
 - **What the optimiser chose**: every Pareto design is a solid Ti-6Al-4V plate at or near the 6 mm
-  upper bound. With a stress limit of half the fatigue strength, the lower-modulus options (CF-PEEK,
-  lattice titanium) could not carry the load across an open gap without exceeding their lower
-  fatigue limits. The trade-off then comes from working length and screw layout: in the healthy
+  upper bound. While the gap is open, plate stress is set by statics and does not depend on plate
+  modulus (see FE model), so the material with the highest nominal fatigue strength always has the
+  lowest stress ratio; CF-PEEK and lattice titanium did not appear on the front. The trade-off then comes from working length and screw layout: in the healthy
   scenario, shortening the working length lowered the shielding index from 0.78 to 0.54 at the cost of
   a higher plate stress (158 to 200 MPa). Because the best designs sit on the edge of the design
   space, a wider thickness range or a less conservative fatigue factor would change the answer. That
