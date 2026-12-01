@@ -1,0 +1,8 @@
+check,h,fe,reference,ref_name,rel_err,rel_err_vs_euler_bernoulli,n_dofs
+"cantilever L/H=20, end shear",4,2.4262,2.42897,Timoshenko beam,-0.001142,0.000805778,1414
+"cantilever L/H=20, end shear",2,2.42665,2.42897,Timoshenko beam,-0.000954466,0.000993673,4422
+"cantilever L/H=20, end shear",1,2.42682,2.42897,Timoshenko beam,-0.000884268,0.00106401,16842
+"cantilever L/H=20, end shear",0.5,2.42688,2.42897,Timoshenko beam,-0.000858596,0.00108973,65682
+bilayer cantilever (E and thickness differ),1,8.30683,8.3044,composite Euler-Bernoulli,0.000293062,,12030
+bilayer cantilever (E and thickness differ),0.5,8.30708,8.3044,composite Euler-Bernoulli,0.000323202,,46458
+construct: plate sigma_xx at open gap (x=0),1,142.752,142.752,statics N/A + M z/I,6.3781e-08,,

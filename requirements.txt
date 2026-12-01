@@ -1,0 +1,9 @@
+# CPU-only; tested with Python 3.12 (numpy 2.5, scipy 1.18, scikit-fem 12.0.2,
+# scikit-learn 1.9, pandas 3.1, matplotlib 3.11). Colab: Python 3.10-3.12.
+numpy>=1.24
+scipy>=1.10
+scikit-fem>=10.0
+scikit-learn>=1.3
+pandas>=1.5
+matplotlib>=3.7
+pytest>=7
